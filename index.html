@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You, My Love 🖤</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0705;
+    --deep: #120e0a;
+    --card: #1a1310;
+    --rich-red: #8b1a1a;
+    --red: #c0392b;
+    --red-glow: #e05252;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6030;
+    --cream: #f5ead8;
+    --warm: #d4b896;
+    --muted: #9a8878;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.8;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── CANVAS PARTICLES ─── */
+  #canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ─── NOISE GRAIN ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.35;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(139,26,26,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 30% 70%, rgba(201,168,76,0.08) 0%, transparent 60%);
+  }
+
+  .hero-ornament {
+    font-size: 1.1rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 0.3s;
+    margin-bottom: 28px;
+  }
+
+  .hero-ornament span {
+    display: inline-block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold-dim);
+    vertical-align: middle;
+    margin: 0 12px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.2rem, 10vw, 7.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 0.6s;
+    margin-bottom: 16px;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: var(--warm);
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 1s;
+    max-width: 500px;
+    margin-bottom: 60px;
+  }
+
+  .scroll-hint {
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.8s;
+    color: var(--gold-dim);
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+    animation: pulse-line 2s ease-in-out infinite;
+  }
+
+  /* ─── SECTIONS WRAPPER ─── */
+  .sections {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ─── SECTION BASE ─── */
+  .section {
+    padding: 100px 24px;
+    max-width: 780px;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-tag::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 32px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .section-body {
+    font-size: 1.15rem;
+    color: var(--warm);
+    line-height: 2;
+  }
+
+  .section-body p + p {
+    margin-top: 20px;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+    max-width: 780px;
+    margin: 0 auto;
+    color: var(--gold-dim);
+    font-size: 1.2rem;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  /* ─── TEA CARD ─── */
+  .tea-card {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto 0;
+    padding: 0 24px;
+  }
+
+  .tea-inner {
+    background: var(--card);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 4px;
+    padding: 52px 48px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .tea-inner.visible { opacity: 1; transform: translateY(0); }
+
+  .tea-inner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--rich-red), var(--gold), var(--rich-red));
+  }
+
+  .tea-inner::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.06), transparent 70%);
+    pointer-events: none;
+  }
+
+  .tea-quote {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    line-height: 1.6;
+    color: var(--cream);
+    margin-bottom: 20px;
+  }
+
+  .tea-quote::before { content: '\201C'; color: var(--gold); }
+  .tea-quote::after  { content: '\201D'; color: var(--gold); }
+
+  .tea-attr {
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ─── REASONS ─── */
+  .reasons {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 80px 24px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .reasons.visible { opacity: 1; transform: translateY(0); }
+
+  .reasons-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    color: var(--cream);
+    margin-bottom: 48px;
+    text-align: center;
+  }
+
+  .reasons-title em { color: var(--gold); font-style: italic; }
+
+  .reason-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .reason {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.3s;
+  }
+
+  .reason:last-child { border-bottom: none; }
+
+  .reason-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: rgba(201,168,76,0.15);
+    line-height: 1;
+    min-width: 52px;
+    transition: color 0.3s;
+    user-select: none;
+  }
+
+  .reason:hover .reason-num { color: rgba(201,168,76,0.45); }
+
+  .reason-text {
+    font-size: 1.1rem;
+    color: var(--warm);
+    line-height: 1.9;
+    padding-top: 6px;
+  }
+
+  .reason-text strong {
+    color: var(--cream);
+    font-weight: 400;
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+
+  /* ─── GLOW SECTION ─── */
+  .glow-section {
+    position: relative;
+    z-index: 2;
+    padding: 80px 24px;
+    text-align: center;
+    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(192,57,43,0.1) 0%, transparent 70%);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .glow-section.visible { opacity: 1; transform: translateY(0); }
+
+  .glow-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+
+  .glow-title em {
+    font-style: italic;
+    color: var(--red-glow);
+  }
+
+  .glow-body {
+    max-width: 560px;
+    margin: 0 auto;
+    font-size: 1.15rem;
+    color: var(--warm);
+    line-height: 2;
+  }
+
+  /* ─── FINAL LETTER ─── */
+  .letter {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 80px 24px 140px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .letter.visible { opacity: 1; transform: translateY(0); }
+
+  .letter-inner {
+    background: var(--card);
+    border: 1px solid rgba(201,168,76,0.12);
+    padding: 60px 52px;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .letter-inner::before {
+    content: '♥';
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card);
+    padding: 0 16px;
+    color: var(--red);
+    font-size: 1.4rem;
+  }
+
+  .letter-date {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .letter-body {
+    font-family: 'IM Fell English', serif;
+    font-size: 1.15rem;
+    line-height: 2.1;
+    color: var(--warm);
+  }
+
+  .letter-body p + p { margin-top: 20px; }
+
+  .letter-sign {
+    margin-top: 40px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.6rem;
+    color: var(--gold);
+    text-align: right;
+  }
+
+  /* ─── FLOATING HEARTS ─── */
+  .heart-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-size: 1.2rem;
+    animation: heart-float 1.4s ease forwards;
+    user-select: none;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--gold-dim);
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-line {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 1; }
+  }
+
+  @keyframes heart-float {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(1.6); }
+  }
+
+  @keyframes steam {
+    0%   { opacity: 0; transform: translateY(0) scaleX(1); }
+    50%  { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(-30px) scaleX(1.4); }
+  }
+
+  /* ─── TEA CUP SVG ─── */
+  .tea-cup-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding: 60px 0 20px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 1.3s;
+  }
+
+  .steam-line {
+    animation: steam 2.4s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .steam-line:nth-child(2) { animation-delay: 0.6s; }
+  .steam-line:nth-child(3) { animation-delay: 1.2s; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .tea-inner { padding: 36px 28px; }
+    .letter-inner { padding: 40px 28px; }
+    .reason { gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+    <p class="hero-ornament"><span></span>Alae, my love<span></span></p>
+  <p class="hero-ornament"><span></span>this is for you<span></span></p>
+  <h1 class="hero-title">
+    You Are<br>
+    <em>Everything.</em>
+  </h1>
+  <p class="hero-sub">On days when you forget how extraordinary you are — let this remind you.</p>
+
+  <div class="tea-cup-wrap">
+    <svg width="120" height="130" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Steam -->
+      <path class="steam-line" d="M45 28 Q42 18 45 8" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+      <path class="steam-line" d="M60 24 Q57 14 60 4" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+      <path class="steam-line" d="M75 28 Q72 18 75 8" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+      <!-- Saucer -->
+      <ellipse cx="60" cy="112" rx="48" ry="10" fill="#1a1310" stroke="#c9a84c" stroke-width="1"/>
+      <ellipse cx="60" cy="110" rx="36" ry="6" fill="#120e0a" stroke="#7a6030" stroke-width="0.8"/>
+      <!-- Cup body -->
+      <path d="M22 60 L30 100 Q60 108 90 100 L98 60 Z" fill="#1a1310" stroke="#c9a84c" stroke-width="1.2"/>
+      <!-- Cup top ellipse -->
+      <ellipse cx="60" cy="60" rx="38" ry="10" fill="#120e0a" stroke="#c9a84c" stroke-width="1.2"/>
+      <!-- Tea liquid -->
+      <ellipse cx="60" cy="60" rx="33" ry="8" fill="#3d1a0a" opacity="0.9"/>
+      <!-- Highlight -->
+      <ellipse cx="52" cy="58" rx="10" ry="3" fill="#8b1a1a" opacity="0.4"/>
+      <!-- Handle -->
+      <path d="M98 68 Q118 68 118 82 Q118 96 98 94" stroke="#c9a84c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- Decorative line on cup -->
+      <path d="M27 78 Q60 85 93 78" stroke="#8b1a1a" stroke-width="0.8" opacity="0.6" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="scroll-hint">scroll down, love</div>
+</section>
+
+<div class="sections">
+
+  <!-- Section 1: Tea -->
+  <section class="section" id="s1">
+    <p class="section-tag">01 — her ritual</p>
+    <h2 class="section-title">Her Dazzling <em>Eyes</em></h2>
+    <div class="section-body">
+<p>There’s something almost unreal about your eyes. The way they catch the light, shifting and deepening like they hold more than what they show, it’s impossible not to get lost in them.</p> <p>They don’t just shine, they pull you in. Quietly, effortlessly, like they’re telling stories without saying a word. Every glance feels like a moment you don’t want to look away from.</p> <p>In a world full of distractions, your eyes are the kind of beauty that makes everything else fade. And honestly, I could spend forever just trying to understand them.</p>
+    </div>
+  </section>
+
+  <div class="divider">✦</div>
+
+  <!-- TEA CARD -->
+  <div class="tea-card">
+    <div class="tea-inner" id="teaCard">
+<p class="tea-quote">Kanbghik bezaf, I hope every misfortune turns out for the best for you my heart.</p>  
+    <p class="tea-attr">— written just for you</p>
+    </div>
+  </div>
+
+  <!-- Section 2: Food -->
+  <section class="section" id="s2">
+    <p class="section-tag">02 — her joy</p>
+    <h2 class="section-title">The Girl Who <em>Loves</em> to Eat</h2>
+    <div class="section-body">
+      <p>Your love for food is one of my favourite things about you. The way your eyes light up when something tastes incredible, the little happy sounds, the "nare sh7al bnina" face. Pure joy.</p>
+      <p>You appreciate food the way a poet appreciates words, with feeling, with depth, with all of yourself. Meals with you are never just meals. They're experiences.</p>
+      <p>Someone who eats with that much love in their heart has a very big white heart indeed.</p>
+    </div>
+  </section>
+
+  <div class="divider">✦</div>
+
+  <!-- Section 3: Beauty -->
+  <div class="glow-section" id="s3">
+    <h2 class="glow-title">Your beauty<br><em>radiates.</em></h2>
+    <p class="glow-body">Not just the kind that catches eyes across a room, though it does that too. The kind that lives in how you laugh, how you listen, how you make people feel seen. You carry light without knowing it. And it touches everything around you.</p>
+  </div>
+
+  <!-- Reasons -->
+  <div class="reasons" id="reasons">
+    <h2 class="reasons-title">Why you are <em>extraordinary</em></h2>
+    <div class="reason-list">
+      <div class="reason">
+        <span class="reason-num">01</span>
+        <div class="reason-text">
+          <strong>Your warmth is a superpower.</strong>
+          I feel at ease around you without knowing why. That's a blessing. Alae if you will.
+        </div>
+      </div>
+      <div class="reason">
+        <span class="reason-num">02</span>
+        <div class="reason-text">
+          <strong>You feel everything deeply.</strong>
+          And instead of being a weakness, your sensitivity makes you one of the most genuine people alive. W I love you for that bezaf, every word, every compliment you say always holds meaning.
+        </div>
+      </div>
+      <div class="reason">
+        <span class="reason-num">03</span>
+        <div class="reason-text">
+          <strong>You're effortlessly beautiful.</strong>
+          Even on the days you can't see it, everyone else can. Even on your worst days, you are and always will be the most beautiful person in the world.
+        </div>
+      </div>
+      <div class="reason">
+        <span class="reason-num">04</span>
+        <div class="reason-text">
+          <strong>Your strength is quiet but unshakeable.</strong>
+          You've been through things that would break others. You're still here. And I am always by your side, finma datna lhayat. 
+        </div>
+      </div>
+      <div class="reason">
+        <span class="reason-num">05</span>
+        <div class="reason-text">
+          <strong>You make ordinary moments golden.</strong>
+          Just getting snacks together or talking about something mundane always feels special with you. Bhal fach kanhedro fl 9raya, flmakla ay 7aja dima it feels so special.
+        </div>
+      </div>
+      <div class="reason">
+        <span class="reason-num">06</span>
+        <div class="reason-text">
+          <strong>You are deeply, entirely loved.</strong>
+            So long as I exist, you will always be loved and cared for, and thats the meaning behind my existence and its to love you.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Letter -->
+  <div class="letter" id="letter">
+    <div class="letter-inner">
+      <p class="letter-date">to my favourite person</p>
+      <div class="letter-body">
+        <p>I know today has been heavy. I know some days the weight of it all makes you forget just how much light you carry inside you. So I made this, a little corner of the world that exists just to remind you.</p>
+        <p>You are not just loved. You are cherished. You are the best part of my days and the warmest thought in my nights. You are someone who deserves every good thing — every morning cup of tea, every meal that makes your eyes close with joy, every sunset that feels made for you.</p>
+        <p>I see you. All of you. And what I see is breathtaking.</p>
+        <p>Please be gentle with yourself today. You are more than enough. You always have been.</p>
+        <p>You are one of a kind. Kanbghik bezaf even through hardships ana dima meak a hub 9albi I will always be by your side.</p>
+      </div>
+      <p class="letter-sign">With all my love 🖤</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>made with love, just for you ✦ you are everything</footer>
+<footer>Lanbghik bezaf a Alae</footer>
+
+<script>
+// ─── CANVAS PARTICLES ───
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const SYMBOLS = ['✦', '♥', '✿', '·', '◆'];
+const COLORS  = ['rgba(201,168,76,', 'rgba(192,57,43,', 'rgba(245,234,216,'];
+
+for (let i = 0; i < 55; i++) {
+  particles.push({
+    x: Math.random() * 1400,
+    y: Math.random() * 1200,
+    s: SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+    c: COLORS[Math.floor(Math.random() * COLORS.length)],
+    size: Math.random() * 10 + 5,
+    speed: Math.random() * 0.25 + 0.05,
+    opacity: Math.random() * 0.25 + 0.05,
+    drift: (Math.random() - 0.5) * 0.3,
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  for (const p of particles) {
+    ctx.font = `${p.size}px serif`;
+    ctx.fillStyle = p.c + p.opacity + ')';
+    ctx.fillText(p.s, p.x % W, p.y % H);
+    p.y -= p.speed;
+    p.x += p.drift;
+    if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; }
+    if (p.x < -20) p.x = W + 20;
+    if (p.x > W + 20) p.x = -20;
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ─── SCROLL REVEAL ───
+const revealEls = document.querySelectorAll('.section, .tea-inner, .glow-section, .reasons, .letter');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ─── HEART BURST ON CLICK ───
+document.addEventListener('click', (e) => {
+  const hearts = ['♥','❤','🖤','✦','♡'];
+  for (let i = 0; i < 5; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-burst';
+    h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    h.style.left = (e.clientX + (Math.random() - 0.5) * 60) + 'px';
+    h.style.top  = (e.clientY + (Math.random() - 0.5) * 40) + 'px';
+    h.style.color = ['#c9a84c','#c0392b','#f5ead8'][Math.floor(Math.random()*3)];
+    h.style.fontSize = (Math.random() * 14 + 10) + 'px';
+    h.style.animationDelay = (Math.random() * 0.3) + 's';
+    h.style.position = 'fixed';
+    h.style.pointerEvents = 'none';
+    h.style.zIndex = 9999;
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1600);
+  }
+});
+</script>
+</body>
+</html>
